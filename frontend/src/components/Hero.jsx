@@ -72,6 +72,9 @@ const Hero = () => {
                                 <button
                                     key={index}
                                     onClick={() => setCurrentImage(index)}
+                                    type="button"
+                                    aria-label={`Show hero image ${index + 1}`}
+                                    aria-current={index === currentImage}
                                     className={`w-2 h-2 rounded-full transition-all ${index === currentImage
                                             ? 'bg-white w-6'
                                             : 'bg-white/50'

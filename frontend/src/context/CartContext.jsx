@@ -8,7 +8,11 @@ export const CartProvider = ({ children }) => {
     useEffect(() => {
         const savedCart = localStorage.getItem('cart');
         if (savedCart) {
-            setCartItems(JSON.parse(savedCart));
+            try {
+                setCartItems(JSON.parse(savedCart));
+            } catch {
+                localStorage.removeItem('cart');
+            }
         }
     }, []);
 
@@ -17,31 +21,31 @@ export const CartProvider = ({ children }) => {
     }, [cartItems]);
 
     const addToCart = (product, quantity = 1) => {
-        const existingItem = cartItems.find((item) => item._id === product._id);
+        setCartItems((currentItems) => {
+            const existingItem = currentItems.find((item) => item._id === product._id);
 
-        if (existingItem) {
-            setCartItems(
-                cartItems.map((item) =>
+            if (existingItem) {
+                return currentItems.map((item) =>
                     item._id === product._id
                         ? { ...item, quantity: item.quantity + quantity }
                         : item
-                )
-            );
-        } else {
-            setCartItems([...cartItems, { ...product, quantity }]);
-        }
+                );
+            }
+
+            return [...currentItems, { ...product, quantity }];
+        });
     };
 
     const removeFromCart = (productId) => {
-        setCartItems(cartItems.filter((item) => item._id !== productId));
+        setCartItems((currentItems) => currentItems.filter((item) => item._id !== productId));
     };
 
     const updateQuantity = (productId, quantity) => {
         if (quantity <= 0) {
             removeFromCart(productId);
         } else {
-            setCartItems(
-                cartItems.map((item) =>
+            setCartItems((currentItems) =>
+                currentItems.map((item) =>
                     item._id === productId ? { ...item, quantity } : item
                 )
             );

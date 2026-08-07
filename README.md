@@ -1,202 +1,125 @@
-# SHARA WEAR - Maternity Ecommerce 🤰✨
+# SHARA WEAR — Maternity Ecommerce 🤰✨
 
-**Tagline**: *Comfort for Every Mother*
+A polished maternity ecommerce experience with a React storefront and a Django REST backend.
 
-A beautiful, modern full-stack MERN ecommerce application for maternity products with the SHARA WEAR brand identity.
+## Overview
 
-![Brand Colors](https://via.placeholder.com/800x100/F6BFA6/9C4A2F?text=SHARA+WEAR+-+Comfort+for+Every+Mother)
+This project combines:
+- **React** frontend with Tailwind CSS and animations
+- **Django REST Framework** backend
+- **PostgreSQL** database for structured ecommerce data
+- **JWT authentication** for secure user sessions
 
-## 🎨 Brand Identity
+The app is designed for maternity shoppers to browse curated products, manage a cart, place orders, and save favorites.
 
-### Color Palette
-- **Primary Peach**: `#F6BFA6` - Warm, welcoming primary color
-- **Soft Nude**: `#FCEFE6` - Gentle background
-- **Warm Orange**: `#E68A5C` - Vibrant accent for CTAs
-- **Dark Accent**: `#9C4A2F` - Rich text and footer
+## Project Architecture
 
-### Typography
-- **Heading**: Playfair Display (elegant serif)
-- **Body**: Poppins (clean sans-serif)
+- `frontend/` — React application
+- `backend/` — Django API application
+- `backend/api/` — Django app containing models, serializers, views, and API routes
+- `frontend/src/services/api.js` — shared Axios API client with JWT support
 
-## ✨ Features
+## Key Features
 
-### Current Implementation
-- ✅ **Beautiful UI** with SHARA WEAR brand colors
-- ✅ **Smooth Animations** using Framer Motion
-- ✅ **User Authentication** (JWT-based)
-- ✅ **Product Browsing** with category filtering
-- ✅ **Shopping Cart** with local storage
-- ✅ **Checkout Process** with shipping details
-- ✅ **Responsive Design** with Tailwind CSS
-- ✅ **Modern Backend** with ES modules
+- Responsive product catalog and category browsing
+- User registration and login with JWT
+- Order creation and history support
+- Reviews and wishlist support
+- Modern UI with motion and Tailwind styling
 
-### Animations
-- Navbar slide-down on load
-- Hero section fade + zoom
-- Product cards hover scale
-- Staggered product grid animations
-- Newsletter scroll-triggered animation
-- Button micro-interactions
-
-## 📁 Project Structure
-
-```
-maternity-ecommerce/
-├── frontend/                 # React frontend
-│   ├── src/
-│   │   ├── components/      # Reusable components
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── Footer.jsx
-│   │   │   ├── ProductCard.jsx
-│   │   │   ├── Hero.jsx
-│   │   │   └── Newsletter.jsx
-│   │   ├── pages/           # Page components
-│   │   │   ├── Home.jsx
-│   │   │   ├── Shop.jsx
-│   │   │   ├── ProductDetail.jsx
-│   │   │   ├── Cart.jsx
-│   │   │   ├── Checkout.jsx
-│   │   │   └── Profile.jsx
-│   │   ├── context/         # React Context
-│   │   │   ├── AuthContext.jsx
-│   │   │   └── CartContext.jsx
-│   │   ├── services/        # API services
-│   │   │   └── api.js
-│   │   └── utils/           # Helper functions
-│   │       └── helpers.js
-│   └── tailwind.config.js   # SHARA WEAR theme
-│
-└── backend/                  # Node.js backend
-    ├── config/
-    │   └── db.js            # MongoDB connection
-    ├── models/              # Mongoose models
-    │   ├── User.js
-    │   ├── Product.js
-    │   ├── Order.js
-    │   └── Category.js
-    ├── controllers/         # Route controllers
-    │   ├── authController.js
-    │   ├── userController.js
-    │   ├── productController.js
-    │   └── orderController.js
-    ├── routes/              # API routes
-    │   ├── authRoutes.js
-    │   ├── userRoutes.js
-    │   ├── productRoutes.js
-    │   └── orderRoutes.js
-    ├── middleware/          # Custom middleware
-    │   ├── auth.js
-    │   └── errorHandler.js
-    └── server.js            # Express server
-```
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
-- Node.js 16+ installed
-- MongoDB installed or MongoDB Atlas account
-- Cloudinary account (for image uploads)
+- Python 3.11+ installed
+- Node.js 18+ installed
+- PostgreSQL installed and configured
 
-### Installation
+### Backend Setup
 
-#### 1. Clone & Install Backend
 ```bash
 cd backend
-npm install
+python -m venv .venv
+.venv\Scripts\activate    # Windows
+pip install -r requirements.txt
+copy .env.example .env
 ```
 
-#### 2. Configure Environment Variables
-Create a `.env` file in the `backend` directory:
+Update `backend/.env` with your database credentials and secret key.
 
-```env
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/shara-wear
-JWT_SECRET=your_super_secret_jwt_key_here
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+Apply migrations and create a superuser:
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+python manage.py createsuperuser
 ```
 
-#### 3. Install Frontend
+Start the backend server:
+
+```bash
+python manage.py runserver
+```
+
+Backend API is available at `http://127.0.0.1:8000/api/`
+
+### Frontend Setup
+
 ```bash
 cd frontend
 npm install
-```
-
-### Running the Application
-
-#### Start Backend Server
-```bash
-cd backend
-npm run dev
-```
-Server runs on `http://localhost:5000`
-
-#### Start Frontend
-```bash
-cd frontend
 npm start
 ```
-Frontend runs on `http://localhost:3000`
 
-## 🛠️ Technologies Used
+Frontend runs at `http://localhost:3000`.
 
-### Frontend
-- **React 18** - UI library
-- **React Router v6** - Navigation
-- **Tailwind CSS** - Styling with custom SHARA WEAR theme
-- **Framer Motion** - Smooth animations
-- **Axios** - HTTP client
-- **Context API** - State management
+## Environment Variables
 
-### Backend
-- **Node.js** - Runtime
-- **Express** - Web framework
-- **MongoDB** - Database
-- **Mongoose** - ODM
-- **JWT** - Authentication
-- **Bcrypt** - Password hashing
-- **Cloudinary** - Image management
-- **ES Modules** - Modern JavaScript
+Backend environment variables are defined in `backend/.env.example`:
 
-## 📡 API Endpoints
+```env
+POSTGRES_DB=maternity_db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=secure_password
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+DJANGO_SECRET_KEY=replace-with-secure-key
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+Frontend environment variables are defined in `frontend/.env.example`.
+
+## API Endpoints
 
 ### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
+- `POST /api/auth/jwt/token/` — obtain access and refresh tokens
+- `POST /api/auth/jwt/token/refresh/` — refresh access token
+- `POST /api/users/register/` — register a new user
 
-### Users
-- `GET /api/users/me` - Get current user (protected)
+### Catalog
+- `GET /api/products/` — list products
+- `GET /api/categories/` — list categories
+- `GET /api/reviews/` — list reviews
 
-### Products
-- `GET /api/products` - Get all products
-- `GET /api/products/:id` - Get single product
+### Orders & Wishlist
+- `GET /api/orders/` — list orders for authenticated user
+- `GET /api/wishlist/` — wishlist data for authenticated user
 
-### Orders
-- `POST /api/orders` - Create new order (protected)
+## Recommended Workflow
 
-## 🎯 Next Steps (Planned)
+- Use the backend API to seed products and categories
+- Keep frontend and backend running in separate terminals
+- Store secrets in `.env` files and never commit them
 
-### 1️⃣ Next.js Conversion (SEO Boost)
-- Server-side rendering
-- Image optimization
-- Better SEO with metadata
-- Faster page loads
+## Project Health Improvements
 
-### 2️⃣ Admin Panel
-- Product management (CRUD)
-- Order management
-- User management
-- Dashboard analytics
-- Image upload interface
+- Added a root `.gitignore` to exclude environment files and Python/Node build artifacts
+- Added `backend/.env.example` to document required Django environment settings
+- Aligned documentation with the actual Django/PostgreSQL backend
 
-### 3️⃣ Mobile-Perfect Version
-- Responsive navigation
-- Touch-optimized interactions
-- PWA capabilities
-- Mobile payment integration
+## Notes
 
-See [implementation_plan.md](./implementation_plan.md) for detailed roadmap.
+The current codebase is a hybrid project where the frontend is built with React and the backend is implemented with Django REST Framework. The docs have been updated to reflect the real architecture so the project is easier to onboard and maintain.
 
 ## 📸 Screenshots
 

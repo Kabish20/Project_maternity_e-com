@@ -8,6 +8,7 @@ const Shop = () => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
+    const [error, setError] = useState('');
 
     useEffect(() => {
         fetchProducts();
@@ -19,6 +20,7 @@ const Shop = () => {
             setProducts(response.data);
         } catch (error) {
             console.error('Error fetching products:', error);
+            setError('We could not load the collection. Please refresh and try again.');
         } finally {
             setLoading(false);
         }
@@ -66,7 +68,7 @@ const Shop = () => {
                 </div>
 
                 {/* Products Grid */}
-                {loading ? (
+                {error ? <div className="rounded-2xl bg-white p-10 text-center text-dark/60 shadow-sm">{error}</div> : loading ? (
                     <div className="text-center py-12">
                         <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange"></div>
                     </div>

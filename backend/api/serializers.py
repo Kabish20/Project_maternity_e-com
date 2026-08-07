@@ -15,9 +15,11 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 class ProductSerializer(serializers.ModelSerializer):
+    category_name = serializers.CharField(source='category.name', read_only=True)
+
     class Meta:
         model = Product
-        fields = ['id', 'user', 'name', 'description', 'price', 'brand', 'category', 'count_in_stock', 'rating', 'num_reviews', 'created_at']
+        fields = ['id', 'user', 'name', 'description', 'price', 'brand', 'category', 'category_name', 'count_in_stock', 'rating', 'num_reviews', 'created_at']
 
 
 class ReviewSerializer(serializers.ModelSerializer):

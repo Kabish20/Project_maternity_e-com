@@ -1,203 +1,162 @@
-# SHARA WEAR - Deployment Guide 🚀
+# SHARA WEAR — Deployment Guide 🚀
 
-Production-ready deployment instructions for SHARA WEAR ecommerce platform.
+A production-ready deployment guide for the SHARA WEAR maternity ecommerce app.
 
 ---
 
-## TABLE OF CONTENTS
+## Table of Contents
 
 1. [Pre-Deployment Checklist](#pre-deployment-checklist)
 2. [Environment Configuration](#environment-configuration)
 3. [Database Setup](#database-setup)
 4. [Backend Deployment](#backend-deployment)
 5. [Frontend Deployment](#frontend-deployment)
-6. [Domain & SSL Setup](#domain--ssl-setup)
+6. [Domain & SSL](#domain--ssl)
 7. [Monitoring & Maintenance](#monitoring--maintenance)
-8. [Performance Optimization](#performance-optimization)
 
 ---
 
-## PRE-DEPLOYMENT CHECKLIST
+## Pre-Deployment Checklist
 
-### Security Review
-- [ ] All sensitive data in environment variables
-- [ ] JWT secrets are strong (32+ characters)
-- [ ] CORS configured properly
-- [ ] HTTPS enforced
-- [ ] API rate limiting enabled
-- [ ] CSRF tokens implemented
-- [ ] Input validation for all endpoints
-- [ ] SQL injection prevention verified
-
-### Code Quality
-- [ ] All tests passing
-- [ ] No console.log in production code
-- [ ] No TODO/FIXME comments in critical paths
-- [ ] Error handling implemented
-- [ ] Logging configured properly
-- [ ] Dependencies updated (npm audit clean)
-
-### Performance
-- [ ] Images optimized
-- [ ] Lazy loading implemented
-- [ ] Database indexes created
-- [ ] Caching strategies in place
-- [ ] Bundle size analyzed
-
-### Business
-- [ ] Payment processing tested
-- [ ] Email notifications verified
-- [ ] Terms of Service ready
-- [ ] Privacy Policy ready
-- [ ] Refund policy defined
+- [ ] Environment variables are stored securely and never committed
+- [ ] Django `SECRET_KEY` is strong and not shared
+- [ ] `DEBUG=False` in production
+- [ ] `ALLOWED_HOSTS` is configured correctly
+- [ ] PostgreSQL access is restricted to trusted hosts
+- [ ] HTTPS is enforced for frontend and backend
+- [ ] API authentication and permissions are validated
+- [ ] Static files are collected and served correctly
+- [ ] Database migrations are applied before release
 
 ---
 
-## ENVIRONMENT CONFIGURATION
+## Environment Configuration
 
-### Production Environment Variables
+### Backend production variables
 
-**Backend (.env.production)**
-```
-PORT=8000
-NODE_ENV=production
-MONGODB_URI=mongodb+srv://prod_user:secure_password@prod-cluster.mongodb.net/maternity-ecommerce
-JWT_SECRET=very_long_random_string_here_at_least_32_characters
-STRIPE_PUBLIC_KEY=pk_live_your_production_key
-STRIPE_SECRET_KEY=sk_live_your_production_secret_key
-STRIPE_WEBHOOK_SECRET=whsec_your_production_webhook_secret
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-CORS_ORIGIN=https://www.sharawear.com,https://sharawear.com
-SMTP_HOST=smtp.sendgrid.net
-SMTP_PORT=587
-SMTP_USER=apikey
-SMTP_PASSWORD=SG.your_sendgrid_api_key
-SMTP_FROM_EMAIL=noreply@sharawear.com
-SMTP_FROM_NAME=SHARA WEAR
-REDIS_URL=redis://prod-redis-host:6379
-SENTRY_DSN=https://your_sentry_dsn@sentry.io/project_id
+Create a production `.env` file for the backend:
+
+```env
+POSTGRES_DB=maternity_db
+POSTGRES_USER=prod_user
+POSTGRES_PASSWORD=secure_password
+POSTGRES_HOST=your-db-host
+POSTGRES_PORT=5432
+DJANGO_SECRET_KEY=very_long_random_secret_key
+DJANGO_DEBUG=False
+DJANGO_ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
 ```
 
-**Frontend (.env.production)**
-```
-REACT_APP_API_URL=https://api.sharawear.com
-REACT_APP_STRIPE_PUBLIC_KEY=pk_live_your_production_key
+### Frontend production variables
+
+The React frontend can use an `.env.production` file or the hosting platform's environment settings:
+
+```env
+REACT_APP_API_URL=https://api.yourdomain.com/api
 REACT_APP_ENV=production
-REACT_APP_GOOGLE_ANALYTICS_ID=UA-XXXXX-X
-REACT_APP_SENTRY_DSN=https://your_sentry_dsn@sentry.io/project_id
 ```
 
 ---
 
-## DATABASE SETUP
+## Database Setup
 
-### MongoDB Atlas Production Setup
+### PostgreSQL production setup
 
-```bash
-# 1. Create production cluster
-# - Choose M20 or higher tier for production
-# - Enable automated backups
-# - Enable read replicas for redundancy
-# - Configure IP whitelist: add your server IPs
+1. Provision a PostgreSQL instance.
+2. Create a dedicated database and user.
+3. Grant the user only the required privileges.
 
-# 2. Create database user
-# - Username: prod_user
-# - Password: (use strong unique password)
-# - Roles: Read/Write to maternity-ecommerce database
+Example SQL:
 
-# 3. Enable monitoring
-# - Enable Performance Advisor
-# - Enable alerts for CPU/Memory/Disk
-
-# 4. Connection string format
-mongodb+srv://prod_user:password@cluster.mongodb.net/maternity-ecommerce?retryWrites=true&w=majority
+```sql
+CREATE DATABASE maternity_db;
+CREATE USER prod_user WITH PASSWORD 'secure_password';
+GRANT ALL PRIVILEGES ON DATABASE maternity_db TO prod_user;
 ```
 
-### Database Indexing
+### Run migrations
 
 ```bash
-# SSH into backend server and run:
-
-db.products.createIndex({ 
-    name: "text", 
-    description: "text", 
-    brand: "text" 
-})
-
-db.products.createIndex({ category: 1 })
-db.products.createIndex({ maternityStages: 1 })
-db.products.createIndex({ price: 1 })
-
-db.users.createIndex({ email: 1 }, { unique: true })
-db.orders.createIndex({ user: 1 })
-db.orders.createIndex({ createdAt: -1 })
-
-db.reviews.createIndex({ product: 1 })
-db.reviews.createIndex({ status: 1 })
+python manage.py migrate
 ```
 
 ---
 
-## BACKEND DEPLOYMENT
+## Backend Deployment
 
-### Option 1: Heroku Deployment
+### Option 1: Deploy to a Linux server
+
+1. Install Python 3.11+ and PostgreSQL client.
+2. Clone the repository.
+3. Create and activate a virtual environment.
+4. Install dependencies.
+5. Create a production `.env` file.
+6. Run migrations.
+7. Collect static files:
 
 ```bash
-# 1. Create Heroku app
-heroku create shara-wear-api
-
-# 2. Add buildpack
-heroku buildpacks:add heroku/nodejs
-
-# 3. Configure environment variables
-heroku config:set NODE_ENV=production
-heroku config:set JWT_SECRET=your_secret_key
-# ... set all other variables
-
-# 4. Deploy from Git
-git push heroku main
-
-# 5. View logs
-heroku logs --tail
-
-# 6. Setup MongoDB add-on (or use external)
-# Using external: Already configured in environment variables
+python manage.py collectstatic --noinput
 ```
 
-### Option 2: AWS EC2 Deployment
+8. Use a production-ready server such as Gunicorn behind Nginx.
+
+Example Gunicorn command:
 
 ```bash
-# 1. Launch EC2 instance
-# - AMI: Ubuntu 22.04 LTS
-# - Instance: t3.medium (minimum for production)
-# - Storage: 50GB SSD
-# - Security Groups: Allow ports 22, 80, 443, 5000
+gunicorn server.wsgi:application --bind 0.0.0.0:8000 --workers 3
+```
 
-# 2. SSH into instance
-ssh -i key.pem ubuntu@your-instance-ip
+### Option 2: Use a managed platform
 
-# 3. Update system
-sudo apt update && sudo apt upgrade -y
+- Deploy the backend to services like Railway, Render, or Heroku.
+- Configure environment variables securely on the platform.
+- Use a managed PostgreSQL add-on for production storage.
 
-# 4. Install Node.js
-curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-sudo apt-get install -y nodejs
+---
 
-# 5. Install PM2 (process manager)
-sudo npm install -g pm2
+## Frontend Deployment
 
-# 6. Clone repository
-git clone https://github.com/your-repo/maternity-ecommerce.git
-cd maternity-ecommerce/backend
+### Option 1: Deploy to Vercel or Netlify
 
-# 7. Install dependencies
-npm ci --production
+- Build the app locally or in the platform pipeline.
+- Set `REACT_APP_API_URL` to the production API URL.
+- Deploy the `frontend` directory.
 
-# 8. Create .env file
-nano .env
-# Paste production environment variables
+Build command:
+
+```bash
+npm run build
+```
+
+### Option 2: Serve with Nginx
+
+- Build the React app.
+- Use Nginx to serve static files.
+- Proxy API requests to the backend.
+
+---
+
+## Domain & SSL
+
+- Use HTTPS for all traffic.
+- Configure SSL certificates with Let’s Encrypt or the hosting provider.
+- Redirect HTTP to HTTPS.
+
+---
+
+## Monitoring & Maintenance
+
+- Monitor backend logs and performance.
+- Enable database backups.
+- Update dependencies regularly.
+- Review security settings after each deployment.
+
+---
+
+## Notes
+
+This guide is tailored for the existing React frontend and Django backend stack. Confirm that deployed environment variables match the values used in `backend/server/settings.py` and `frontend/src/services/api.js`.
+
 
 # 9. Start with PM2
 pm2 start server.js --name "shara-api"

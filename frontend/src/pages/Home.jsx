@@ -14,6 +14,7 @@ const Home = () => {
     const [bestSellers, setBestSellers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadingBestSellers, setLoadingBestSellers] = useState(true);
+    const [error, setError] = useState('');
 
     useEffect(() => {
         fetchFeaturedProducts();
@@ -26,6 +27,7 @@ const Home = () => {
             setFeaturedProducts(response.data.slice(0, 4));
         } catch (error) {
             console.error('Error fetching products:', error);
+            setError('Our collection is taking a little longer to load. Please refresh and try again.');
         } finally {
             setLoading(false);
         }
@@ -60,7 +62,7 @@ const Home = () => {
                     <h2 className="font-heading text-4xl md:text-5xl text-dark mb-4">New Arrivals</h2>
                 </motion.div>
 
-                {loading ? (
+                {error ? <p className="text-center text-dark/60 py-12">{error}</p> : loading ? (
                     <div className="text-center text-gray-500 py-12">
                         <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange"></div>
                     </div>
